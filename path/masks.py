@@ -126,7 +126,7 @@ def simple(mode: str) -> Callable[[int], int]:
 
     # if op is -, invert the mask
     if op == '-':
-        mask ^= 0o777
+        mask = ~mask
 
     # if op is =, retain extant values for unreferenced subjects
     if op == '=':
