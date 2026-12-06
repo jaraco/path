@@ -275,6 +275,13 @@ class TestBasics:
         is_windows = platform.system() == 'Windows'
         assert is_windows or not (tmpfile.stat().st_mode & stat.S_IROTH)
 
+    @pytest.mark.skipif(platform.system() == 'Windows', reason='Unix mode bits')
+    @pytest.mark.parametrize('special', [stat.S_ISUID, stat.S_ISGID, stat.S_ISVTX])
+    def test_chmod_remove_preserves_special_bits(self, tmpdir, special):
+        tmpfile = (Path(tmpdir) / 'file').touch().chmod(special | 0o775)
+        tmpfile.chmod('g-w')
+        assert stat.S_IMODE(tmpfile.stat().st_mode) == special | 0o755
+
     @pytest.mark.skipif("not hasattr(Path, 'chown')")
     def test_chown(self, tmpdir):
         tmpfile = Path(tmpdir) / 'file'
