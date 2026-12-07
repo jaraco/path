@@ -1398,6 +1398,13 @@ class TestHandlers:
         handler = path.Handlers._resolve('ignore')
         self.run_with_handler(handler)
 
-    def test_invalid_handler(self):
-        with pytest.raises(ValueError):
-            path.Handlers._resolve('raise')
+    @pytest.mark.parametrize('errors', ['raise', '_resolve', '__doc__'])
+    def test_invalid_handler(self, errors):
+        with pytest.raises(ValueError, match='invalid errors parameter'):
+            path.Handlers._resolve(errors)
+
+    @pytest.mark.parametrize('method', ['walk', 'walkdirs', 'walkfiles'])
+    @pytest.mark.parametrize('errors', ['_resolve', '__doc__'])
+    def test_invalid_walk_handler(self, tmp_path, method, errors):
+        with pytest.raises(ValueError, match='invalid errors parameter'):
+            list(getattr(Path(tmp_path), method)(errors=errors))
