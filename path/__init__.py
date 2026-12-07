@@ -2015,9 +2015,10 @@ class Handlers:
     def _resolve(cls, param: str | Callable[[str], None]) -> Callable[[str], None]:
         msg = "invalid errors parameter"
         if isinstance(param, str):
-            if param not in vars(cls):
+            handlers = {"strict": cls.strict, "warn": cls.warn, "ignore": cls.ignore}
+            if param not in handlers:
                 raise ValueError(msg)
-            return {"strict": cls.strict, "warn": cls.warn, "ignore": cls.ignore}[param]
+            return handlers[param]
         else:
             if not callable(param):
                 # ValueError retained for compatibility
