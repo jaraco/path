@@ -96,8 +96,8 @@ LINESEPS = ['\r\n', '\r', '\n']
 U_LINESEPS = LINESEPS + ['\u0085', '\u2028', '\u2029']
 B_NEWLINE = re.compile('|'.join(LINESEPS).encode())
 U_NEWLINE = re.compile('|'.join(U_LINESEPS))
-B_NL_END = re.compile(B_NEWLINE.pattern + b'$')
-U_NL_END = re.compile(U_NEWLINE.pattern + '$')
+B_NL_END = re.compile(rb'(?:' + B_NEWLINE.pattern + rb')\Z')
+U_NL_END = re.compile(rf'(?:{U_NEWLINE.pattern})\Z')
 
 _default_linesep = object()
 
