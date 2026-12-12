@@ -1401,3 +1401,76 @@ class TestHandlers:
     def test_invalid_handler(self):
         with pytest.raises(ValueError):
             path.Handlers._resolve('raise')
+
+
+class TestNewlineEndPatterns:
+    @pytest.mark.parametrize('sep', path.U_LINESEPS)
+    def test_u_nl_end_only_strips_single_trailing_newline(self, sep):
+        embedded = f'a{sep}b'
+        assert path.U_NL_END.search(embedded) is None
+        assert path.U_NL_END.sub('', embedded) == embedded
+        assert path.U_NL_END.sub('', f'a{sep}b{sep}') == embedded
+        assert path.U_NL_END.sub('', f'a{sep}{sep}') == f'a{sep}'
+        assert path.U_NL_END.sub('', f'a{sep}\n') == ('a' if sep == '\r' else f'a{sep}')
+        assert path.U_NL_END.sub('', f'a\n{sep}') == 'a\n'
+        assert path.U_NL_END.sub('', 'a\r\r\n') == 'a\r'
+
+    @pytest.mark.parametrize('sep', [s.encode() for s in path.LINESEPS])
+    def test_b_nl_end_only_strips_single_trailing_newline(self, sep):
+        embedded = b'a' + sep + b'b'
+        assert path.B_NL_END.search(embedded) is None
+        assert path.B_NL_END.sub(b'', embedded) == embedded
+        assert path.B_NL_END.sub(b'', embedded + sep) == embedded
+        assert path.B_NL_END.sub(b'', b'a' + sep + sep) == b'a' + sep
+        assert path.B_NL_END.sub(b'', b'a' + sep + b'\n') == (
+            b'a' if sep == b'\r' else b'a' + sep
+        )
+        assert path.B_NL_END.sub(b'', b'a\n' + sep) == b'a\n'
+        assert path.B_NL_END.sub(b'', b'a\r\r\n') == b'a\r'
+
+    @pytest.mark.parametrize('linesep', ['\n', '\r\n'])
+    def test_write_lines_preserves_embedded_and_extra_newlines(
+        self, tmp_path, monkeypatch, linesep
+    ):
+        monkeypatch.setattr(os, 'linesep', linesep)
+        target = Path(tmp_path) / 'lines.txt'
+        first = ['a\nb\n', 'c\r\nd', 'e\rf\r', 'g\u2028h\u2028', 'i\n\n']
+        second = ['j\r\n\n', 'k\r\r\n', 'l\u2029m\u2029']
+
+        target.write_lines(first, encoding='utf-8')
+        target.write_lines(second, encoding='utf-8', append=True)
+
+        expected_items = [
+            'a\nb',
+            'c\r\nd',
+            'e\rf',
+            'g\u2028h',
+            'i\n',
+            'j\r\n',
+            'k\r',
+            'l\u2029m',
+        ]
+        expected_bytes = ''.join(item + linesep for item in expected_items).encode(
+            'utf-8'
+        )
+        assert target.read_bytes() == expected_bytes
+        # With LF linesep, 'k\r' + '\n' merges into a single CRLF line ending.
+        expected_lines = [
+            'a',
+            'b',
+            'c',
+            'd',
+            'e',
+            'f',
+            'g',
+            'h',
+            'i',
+            '',
+            'j',
+            '',
+            'k',
+            *([] if linesep == '\n' else ['']),
+            'l',
+            'm',
+        ]
+        assert target.lines(encoding='utf-8', retain=False) == expected_lines
