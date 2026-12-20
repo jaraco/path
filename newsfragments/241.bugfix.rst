@@ -1,0 +1,1 @@
+Moved ``pygments`` and ``types-pywin32`` from the ``test`` extra to the ``check`` and ``type`` extras, respectively.
