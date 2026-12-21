@@ -67,7 +67,6 @@ from typing import (
 )
 
 if TYPE_CHECKING:
-    import hashlib
     from typing import Literal
 
     from _typeshed import (
@@ -171,6 +170,9 @@ class Path(str):
     the docs for these methods, assume `src` references `self`,
     the Path instance.
     """
+
+    if TYPE_CHECKING:
+        import hashlib
 
     module: ModuleType = os.path
     """ The path module to use for path operations.
