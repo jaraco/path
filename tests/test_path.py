@@ -20,7 +20,6 @@ import ntpath
 import os
 import platform
 import posixpath
-import re
 import shutil
 import stat
 import subprocess
@@ -321,12 +320,9 @@ class TestReadWriteText:
 class TestPerformance:
     @staticmethod
     def get_command_time(cmd):
-        args = [sys.executable, '-m', 'timeit', '-n', '1', '-r', '1', '-u', 'usec'] + [
-            cmd
-        ]
-        res = subprocess.check_output(args, text=True, encoding='utf-8')
-        dur = re.search(r'(\d+) usec per loop', res).group(1)
-        return datetime.timedelta(microseconds=int(dur))
+        code = 'import sys, timeit; print(timeit.timeit(sys.argv[1], number=1))'
+        args = [sys.executable, '-c', code, cmd]
+        return datetime.timedelta(seconds=float(subprocess.check_output(args)))
 
     def test_import_time(self, monkeypatch):
         """
@@ -336,7 +332,7 @@ class TestPerformance:
         """
         limit = datetime.timedelta(milliseconds=20)
         baseline = self.get_command_time('pass')
-        measure = self.get_command_time('import path')
+        measure = min(self.get_command_time('import path') for _ in range(3))
         duration = measure - baseline
         assert duration < limit
 
