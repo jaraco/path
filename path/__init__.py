@@ -88,6 +88,9 @@ if TYPE_CHECKING:
 
 from . import classes, masks, matchers
 
+if TYPE_CHECKING:
+    import hashlib
+
 __all__ = ['Path', 'TempDir', 'Traversal']
 
 LINESEPS = ['\r\n', '\r', '\n']
@@ -170,9 +173,6 @@ class Path(str):
     the docs for these methods, assume `src` references `self`,
     the Path instance.
     """
-
-    if TYPE_CHECKING:
-        import hashlib
 
     module: ModuleType = os.path
     """ The path module to use for path operations.
@@ -974,9 +974,12 @@ class Path(str):
         `hash_name` should be a hash algo name (such as ``'md5'``
         or ``'sha1'``) that's available in the :mod:`hashlib` module.
         """
-        import hashlib
+        if TYPE_CHECKING:
+            new = hashlib.new
+        else:
+            from hashlib import new
 
-        m = hashlib.new(hash_name)
+        m = new(hash_name)
         for chunk in self.chunks(8192, mode="rb"):
             m.update(chunk)
         return m
