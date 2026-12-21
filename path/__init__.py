@@ -31,7 +31,6 @@ import errno
 import fnmatch
 import functools
 import glob
-import hashlib
 import importlib
 import itertools
 import os
@@ -39,7 +38,6 @@ import pathlib
 import re
 import shutil
 import sys
-import tempfile
 import warnings
 from io import (
     BufferedRandom,
@@ -69,6 +67,7 @@ from typing import (
 )
 
 if TYPE_CHECKING:
+    import hashlib
     from typing import Literal
 
     from _typeshed import (
@@ -804,6 +803,7 @@ class Path(str):
 
         :example:
 
+            >>> import hashlib
             >>> hash = hashlib.md5()
             >>> for chunk in Path("NEWS.rst").chunks(8192, mode='rb'):
             ...     hash.update(chunk)
@@ -972,6 +972,8 @@ class Path(str):
         `hash_name` should be a hash algo name (such as ``'md5'``
         or ``'sha1'``) that's available in the :mod:`hashlib` module.
         """
+        import hashlib
+
         m = hashlib.new(hash_name)
         for chunk in self.chunks(8192, mode="rb"):
             m.update(chunk)
@@ -1980,6 +1982,8 @@ class TempDir(Path):
         return Path
 
     def __new__(cls, *args, **kwargs) -> Self:
+        import tempfile
+
         dirname = tempfile.mkdtemp(*args, **kwargs)
         return super().__new__(cls, dirname)
 
