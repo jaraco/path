@@ -69,7 +69,7 @@ from typing import (
 )
 
 if TYPE_CHECKING:
-    from typing import Literal
+    from typing import Literal, Protocol
 
     from _typeshed import (
         ExcInfo,
@@ -86,6 +86,10 @@ if TYPE_CHECKING:
     _IgnoreFn = Callable[[str, list[str]], Iterable[str]]
     _OnErrorCallback = Callable[[Callable[..., Any], str, ExcInfo], object]
     _OnExcCallback = Callable[[Callable[..., Any], str, BaseException], object]
+
+    class _Hash(Protocol):
+        def digest(self) -> bytes: ...
+        def hexdigest(self) -> str: ...
 
 
 from . import classes, masks, matchers
@@ -966,7 +970,7 @@ class Path(str):
         """
         return self.read_hash('md5')
 
-    def _hash(self, hash_name: str) -> hashlib._Hash:
+    def _hash(self, hash_name: str) -> _Hash:
         """Returns a hash object for the file at the current path.
 
         `hash_name` should be a hash algo name (such as ``'md5'``
