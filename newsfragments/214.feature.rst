@@ -1,0 +1,2 @@
+Add pathlib-compatible special-file predicates and the ``is_symlink`` and
+``is_mount`` names.
