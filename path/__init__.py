@@ -1027,6 +1027,24 @@ class Path(str):
         """.. seealso:: :func:`os.path.islink`"""
         return self.module.islink(self)
 
+    is_symlink = islink
+
+    def is_block_device(self) -> bool:
+        """.. seealso:: :meth:`pathlib.Path.is_block_device`"""
+        return pathlib.Path(self).is_block_device()
+
+    def is_char_device(self) -> bool:
+        """.. seealso:: :meth:`pathlib.Path.is_char_device`"""
+        return pathlib.Path(self).is_char_device()
+
+    def is_fifo(self) -> bool:
+        """.. seealso:: :meth:`pathlib.Path.is_fifo`"""
+        return pathlib.Path(self).is_fifo()
+
+    def is_socket(self) -> bool:
+        """.. seealso:: :meth:`pathlib.Path.is_socket`"""
+        return pathlib.Path(self).is_socket()
+
     def ismount(self) -> bool:
         """
         >>> Path('.').ismount()
@@ -1035,6 +1053,8 @@ class Path(str):
         .. seealso:: :func:`os.path.ismount`
         """
         return self.module.ismount(self)
+
+    is_mount = ismount
 
     def samefile(self, other: str) -> bool:
         """.. seealso:: :func:`os.path.samefile`"""
