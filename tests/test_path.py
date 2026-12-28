@@ -368,6 +368,26 @@ class TestLinks:
         link.symlink_to(target)
         assert link.read_text(encoding='utf-8') == 'hello'
 
+    def test_exists_follow_symlinks(self, tmpdir):
+        target = (Path(tmpdir) / 'target').touch()
+        link = Path(tmpdir) / 'link'
+        try:
+            link.symlink_to(target)
+        except OSError as exc:
+            if getattr(exc, 'winerror', None) == 1314:
+                pytest.skip('Creating symlinks requires a Windows privilege')
+            raise
+
+        assert target.exists(follow_symlinks=False)
+        assert link.exists()
+        assert link.exists(follow_symlinks=False)
+
+        target.unlink()
+        assert not target.exists(follow_symlinks=False)
+        assert not link.exists()
+        assert not link.exists(follow_symlinks=True)
+        assert link.exists(follow_symlinks=False)
+
     def test_symlink_none(self, tmpdir):
         root = Path(tmpdir)
         with root:
