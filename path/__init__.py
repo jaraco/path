@@ -1011,9 +1011,16 @@ class Path(str):
         """
         return self.module.isabs(self)
 
-    def exists(self) -> bool:
-        """.. seealso:: :func:`os.path.exists`"""
-        return self.module.exists(self)
+    def exists(self, *, follow_symlinks: bool = True) -> bool:
+        """Return whether this path exists.
+
+        If ``follow_symlinks`` is false, a symlink exists even if its target
+        does not.
+
+        .. seealso:: :meth:`pathlib.Path.exists`
+        """
+        exists = self.module.exists if follow_symlinks else self.module.lexists
+        return exists(self)
 
     def is_dir(self) -> bool:
         """.. seealso:: :func:`os.path.isdir`"""

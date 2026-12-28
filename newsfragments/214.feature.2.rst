@@ -1,0 +1,1 @@
+Add the keyword-only ``follow_symlinks`` parameter to ``Path.exists``, allowing dangling symlinks to be detected like in ``pathlib``.
