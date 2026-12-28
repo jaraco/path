@@ -267,6 +267,16 @@ class Path(str):
         """.. seealso:: :func:`os.path.abspath`"""
         return self._next_class(self.module.abspath(self))
 
+    def is_relative_to(self, other: str | os.PathLike[str]) -> bool:
+        """Check whether this path is relative to ``other``.
+
+        This is a lexical check: it does not access the filesystem or
+        resolve ``..`` components.
+
+        .. seealso:: :meth:`pathlib.PurePath.is_relative_to`
+        """
+        return pathlib.PurePath(self).is_relative_to(other)
+
     def normcase(self) -> Self:
         """.. seealso:: :func:`os.path.normcase`"""
         return self._next_class(self.module.normcase(self))
